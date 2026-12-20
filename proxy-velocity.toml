@@ -1,0 +1,37 @@
+# YourServer Velocity config (starter).
+# Velocity fills in any missing options with defaults on first start.
+config-version = "2.7"
+
+# Public address. This is the ONLY port that should be open to the internet.
+bind = "0.0.0.0:25565"
+motd = "<#09add3>YourServer <gray>| <white>1.8 - 26.3 + Eaglercraft"
+show-max-players = 200
+
+# Cracked / offline mode. Players MUST be authenticated by AuthMe on the login server.
+online-mode = false
+force-key-authentication = false
+prevent-client-proxy-connections = false
+
+# Secure forwarding to the backends. The secret is in forwarding.secret (never commit it).
+# Every backend must have the same secret in config/paper-global.yml.
+player-info-forwarding-mode = "modern"
+forwarding-secret-file = "forwarding.secret"
+
+announce-forge = false
+kick-existing-players = false
+ping-passthrough = "disabled"
+
+[servers]
+login = "127.0.0.1:25566"
+lobby = "127.0.0.1:25567"
+survival = "127.0.0.1:25568"
+
+# Add more servers here. Remove the # to enable, or copy the line for a new one.
+# bedwars = "127.0.0.1:25569"
+# events = "127.0.0.1:25570"
+# skyblock = "127.0.0.1:25571"
+
+# Where new players land first. Keep this as login so everyone must authenticate.
+try = ["login"]
+
+[forced-hosts]
