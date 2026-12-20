@@ -1,0 +1,8 @@
+# Velocity forwarding settings for a Paper backend.
+# setup.sh and new-server.sh copy this to <server>/config/paper-global.yml
+# and fill in the secret from proxy/forwarding.secret. Never commit the real file.
+proxies:
+  velocity:
+    enabled: true
+    online-mode: false
+    secret: 'CHANGE_ME_PASTE_FORWARDING_SECRET_HERE'

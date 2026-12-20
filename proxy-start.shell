@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# Put velocity.jar in this folder first.
-MEM=1G
-java -Xms${MEM} -Xmx${MEM} -jar velocity.jar
