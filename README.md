@@ -43,31 +43,37 @@ to lower player count or view distance if it lags.
 - Java 25 for Paper 26.3; Java 21 or newer for Velocity. EaglerXServer needs Java 17 or newer.
 - About 3 GB of host RAM for this low-memory profile; more is recommended.
 - A Paper jar for 26.3, a Velocity jar, and the plugins listed in `plugins.md`.
-- Linux, or Windows with Git Bash/WSL.
+- Linux or macOS with Bash, or Windows with Git Bash/WSL.
 - For remote friends, forward **TCP 25565 only** to the host. Never expose port 25568.
 
 ## Setup
 
 1. Clone this repo onto the computer that will host the server.
 2. Replace `YourServer` in the config files with your server name.
-3. Run `bash setup.sh`. This creates `proxy/` and `survival/` and generates a private forwarding
-   secret.
+3. Double-click `start-lowram.command`. On first run it creates `proxy/` and `survival/` and
+   generates a private forwarding secret. It may stop with a missing-jar message until you add
+   the files below.
 4. Add `velocity.jar` to `proxy/` and `paper.jar` to `survival/`.
 5. Install the required plugins from `plugins.md`: EaglerXServer and the Via* plugins in
    `proxy/plugins/`; AuthMe in `survival/plugins/`.
-6. Start Paper once from `survival/` to generate its EULA file. Set `eula=true` only if you agree
-   to the [Minecraft EULA](https://aka.ms/MinecraftEULA), then start it again to generate AuthMe's
-   config. Set `Hooks.bungeecord: true` in `survival/plugins/AuthMe/config.yml`, then stop Paper.
-7. Start Velocity once from `proxy/` so EaglerXServer creates its listener config. Set
-   `inject_address` to match the Velocity listener (`0.0.0.0:25565`), then stop Velocity.
-8. Use the launcher after that one-time setup:
+6. Double-click `initialize-paper.command`. If Paper creates `survival/eula.txt` and exits, open
+   that file in a text editor and set `eula=true` only if you agree to the
+   [Minecraft EULA](https://aka.ms/MinecraftEULA). Double-click the command again; once Paper
+   starts, stop it with Ctrl+C so AuthMe can generate its config. Set `Hooks.bungeecord: true` in
+   `survival/plugins/AuthMe/config.yml`.
+7. Double-click `initialize-proxy.command` once so EaglerXServer creates its listener config.
+   Set `inject_address` to match the Velocity listener (`0.0.0.0:25565`), then stop Velocity
+   with Ctrl+C.
+8. Double-click the launcher:
 
 ```bash
 bash start-lowram.sh
 ```
 
-On Windows with Git Bash, double-click `start-lowram.bat`. The launcher checks the jars, EULA,
-and AuthMe proxy setting, starts Paper first, then Velocity. Press Ctrl+C to stop both.
+On macOS, double-click `start-lowram.command`; on Windows with Git Bash, double-click
+`start-lowram.bat`. The launcher checks the jars, EULA, and AuthMe proxy setting, starts Paper
+first, then Velocity. Terminal shows the logs; press Ctrl+C to stop both. If macOS blocks a
+downloaded `.command` file, Control-click it and choose **Open** the first time.
 9. After configuring authentication, open TCP 25565 on your router/firewall. Players connect to
    your public IP on port 25565; Eaglercraft players need a compatible browser client.
 

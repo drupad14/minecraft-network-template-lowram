@@ -4,6 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
+if [ ! -f proxy/forwarding.secret ] || [ ! -f survival/start.sh ]; then
+  echo "Preparing server folders..."
+  bash setup.sh
+fi
+
 require_file() {
   if [ ! -f "$1" ]; then
     echo "Missing $1. Follow README.md and plugins.md first." >&2
