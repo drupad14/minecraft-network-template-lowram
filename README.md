@@ -1,200 +1,103 @@
-# Minecraft Network Template (cracked + Eaglercraft + 1.8.9 to 26.3)
+# Minecraft Network Template (low-RAM, Eaglercraft + Java)
 
-A ready-to-use **config template** for a multi-server Minecraft network. It works for **any server name**.
-Everything is in one flat folder: run one script and it builds the server folders for you.
+A small Velocity network with one Paper game server. It is designed for a low-memory host and
+supports Eaglercraft clients through EaglerXServer. It is a server template, not a game client or
+a single-player world converter.
 
-**What players can join with**
+| Player client | Support |
+|---|---|
+| Java 1.8.9 through 26.3 | ViaVersion, ViaBackwards, ViaRewind |
+| EaglercraftX 1.8 and Eaglercraft 1.12.2 | EaglerXServer |
+| Eaglercraft 1.5.2 | Optional EaglerXRewind |
+| Offline-mode/cracked Java clients | AuthMe login required |
 
-| Client | Supported |
-|--------|-----------|
-| Java 1.8.9 up to 26.3 | Yes (ViaVersion, ViaBackwards, ViaRewind) |
-| Cracked / offline-mode Java accounts | Yes (login protected by AuthMe) |
-| Eaglercraft (EaglercraftX 1.8, Eaglercraft 1.12.2) | Yes (EaglerXServer) |
-| Eaglercraft 1.5.2 | Yes, with the optional EaglerXRewind add-on |
+This repository contains configs and scripts only. Server/plugin jars, worlds and secrets are
+git-ignored. See `plugins.md` for official plugin sources.
 
-This repo contains **configs and scripts only**. No jars, worlds, passwords or secrets are committed
-(the `.gitignore` blocks them). Plugin download sources are in `plugins.md`.
+## How it works
 
----
-
-## 1. How the network works
-
-```
-                  Players (Java 1.8.9-26.3, cracked, Eaglercraft)
-                                    |
-                              port 25565 (public)
-                                    v
-                      +---------------------------+
-                      |  VELOCITY PROXY           |  <- the ONLY public server
-                      |  EaglerXServer, Via*      |
-                      +---------------------------+
-                        |        |        |       \
-              127.0.0.1 |        |        |        \  (add as many as you like)
-                        v        v        v         v
-                     login    lobby   survival   bedwars / events / ...
-                    (AuthMe)  (hub)
+```text
+Java and Eaglercraft players
+            |
+       TCP 25565
+            v
+   Velocity proxy (EaglerXServer, Via*)
+            |
+     127.0.0.1:25568
+            v
+     Paper survival (AuthMe)
 ```
 
-- **proxy**: Velocity. Everyone connects here and it forwards players to the backends.
-- **login**: Paper server where players `/register` and `/login` (AuthMe). New players always land here first.
-- **lobby**: Paper hub. After logging in, players are sent here.
-- **survival**: Paper survival server (example game server).
-- **template**: a blank backend used by `new-server.sh` to make bedwars, events, skyblock and so on.
+Velocity is the only internet-facing server. Paper listens on localhost. The low-memory profile
+limits Velocity to 384 MB and Paper to 1 GB, with a short view distance and up to 4 players. This
+is a small-server profile, not a performance guarantee; close other memory-heavy apps and expect
+to lower player count or view distance if it lags.
 
-Each backend is its own Paper server with its own RAM, so a busy minigame can't lag the lobby.
-Backends only listen on `127.0.0.1`, so nobody can skip the login by connecting to them directly.
+| Service | Port | Internet-facing |
+|---|---:|---|
+| Velocity | 25565 | Yes |
+| Paper survival | 25568 | No |
 
-### Default ports
+## Requirements
 
-| Server   | Port  | Public? |
-|----------|-------|---------|
-| Velocity | 25565 | **Yes** (the only one) |
-| login    | 25566 | No |
-| lobby    | 25567 | No |
-| survival | 25568 | No |
-| bedwars (example, add later) | 25569 | No |
-| events (example, add later)  | 25570 | No |
+- Java 25 for Paper 26.3; Java 21 or newer for Velocity. EaglerXServer needs Java 17 or newer.
+- About 3 GB of host RAM for this low-memory profile; more is recommended.
+- A Paper jar for 26.3, a Velocity jar, and the plugins listed in `plugins.md`.
+- Linux, or Windows with Git Bash/WSL.
+- For remote friends, forward **TCP 25565 only** to the host. Never expose port 25568.
 
----
+## Setup
 
-## 2. What is in this repo (flat, no folders)
-
-| File | What it is |
-|------|-----------|
-| `setup.sh` | Builds the folders, copies configs and creates the forwarding secret for you |
-| `new-server.sh` | Creates a new backend (bedwars, events, ...) and registers it in Velocity |
-| `velocity.toml` | Proxy config |
-| `start-proxy.sh` / `start-backend.sh` | Start scripts (copied into each folder by the setup script) |
-| `login-server.properties`, `lobby-server.properties`, `survival-server.properties` | Backend configs |
-| `template-server.properties` | Blank backend config used for new servers |
-| `paper-global.example.yml` | Velocity forwarding settings for backends (secret filled in by the script) |
-| `plugins.md` | Every plugin, where it goes, where to download it |
-| `ADDING-SERVERS.md` | Guide for adding more servers |
-| `.gitignore` | Keeps jars, worlds and secrets out of git |
-
-The folders (`proxy/`, `login/`, `lobby/`, `survival/`) are created on your server machine by `setup.sh`.
-They are git-ignored, so they never get committed.
-
----
-
-## 3. Requirements
-
-- **Java 25** for the Paper backends (Minecraft 26.3 needs it). Velocity runs fine on Java 21 or 25.
-  EaglerXServer needs Java 17 or higher.
-- A machine with enough RAM: roughly 1 GB for the proxy, 1 to 2 GB for login/lobby, 2 GB+ for each game server.
-- A **Paper** jar for 26.3, the **Velocity** jar, and the plugins in `plugins.md`.
-- A Linux machine, or Windows with Git Bash or WSL (the scripts are bash).
-- Open **only** port 25565 (TCP) to the internet.
-
----
-
-## 4. Quick start
-
-1. **Clone or download this repo** onto the machine that will run the server.
-2. **Rename it:** replace `YourServer` with your server name. On Linux:
-   `sed -i 's/YourServer/MyServerName/g' *.md *.toml *.properties`
-   (or use find and replace in any text editor).
-3. **Run the setup:** `bash setup.sh`
-   This creates `proxy/`, `login/`, `lobby/` and `survival/`, copies in the configs and start scripts,
-   and generates a random forwarding secret that is already filled into every backend.
-4. **Add jars** (not in the repo):
-   - `proxy/velocity.jar`
-   - `login/paper.jar`, `lobby/paper.jar`, `survival/paper.jar` (the same Paper jar, copied)
-5. **Accept the EULA:** run each backend once with `bash start.sh`, open `eula.txt`, set `eula=true`
-   (only if you agree to the Minecraft EULA), run again.
-6. **Install plugins** from `plugins.md` into each `plugins/` folder.
-7. **Start order:** login, lobby, survival (and any extras), then the proxy last (`cd proxy && bash start.sh`).
-8. Test by joining `your-ip:25565` from a 1.8.9 client, a 26.3 client and an Eaglercraft client.
-
-On Windows without bash, copy the `java ...` line from the start scripts into a `.bat` file.
-
----
-
-## 5. Setting up login (cracked players)
-
-With `online-mode=false`, **anyone can join with any username, including your owner's.** AuthMe fixes this
-by forcing a password.
-
-1. Install **AuthMe Reloaded** on the **login** server only.
-2. In `login/plugins/AuthMe/config.yml` set (key names can differ slightly between versions, check yours):
-   ```yaml
-   Hooks:
-     bungeecord: true
-     sendPlayerTo: 'lobby'
-   ```
-   This sends players to the lobby right after they log in.
-3. Keep the login world tiny and safe (a void or small platform world, adventure mode, no mobs).
-4. **Block the shortcut:** Velocity's built-in `/server` command can move a player to any server before they log in.
-   Install **LuckPerms (Velocity version)** on the proxy and deny `velocity.command.server` for the default group,
-   and only give it to staff after they have authenticated.
-5. **Never** give OP or admin rank based on username alone. Anyone can type your username on a cracked server.
-   Use a strong AuthMe password, and only use `/op` from the console.
-6. Optional: **SkinsRestorer** so cracked players still have skins.
-
----
-
-## 6. Eaglercraft (browser players)
-
-1. Put **EaglerXServer** in `proxy/plugins/` (the Velocity proxy, not the backends).
-2. Optional add-ons in the same folder: **EaglerXRewind** (Eaglercraft 1.5.2), **EaglerMOTD**, **EaglerWeb**.
-3. Eaglercraft players use the **same IP and port** as Java players.
-4. After the first start, EaglerXServer generates a listener config. Make sure its `inject_address`
-   matches the listener in `velocity.toml` (`0.0.0.0:25565`). Comments in the generated file explain each option.
-5. Keep view distance low (6 to 8 in the backends' `server.properties`). Eaglercraft players are often on slow
-   connections and can get "End of stream" errors otherwise.
-6. Players still need an Eaglercraft client (a website or the offline HTML file). EaglerWeb can host files from your server address.
-7. Do **not** install EaglerXServer on the Paper backends. It is only maintained for Bukkit up to 1.17.
-
----
-
-## 7. Adding more servers (bedwars, events, skyblock, ...)
+1. Clone this repo onto the computer that will host the server.
+2. Replace `YourServer` in the config files with your server name.
+3. Run `bash setup.sh`. This creates `proxy/` and `survival/` and generates a private forwarding
+   secret.
+4. Add `velocity.jar` to `proxy/` and `paper.jar` to `survival/`.
+5. Install the required plugins from `plugins.md`: EaglerXServer and the Via* plugins in
+   `proxy/plugins/`; AuthMe in `survival/plugins/`.
+6. Start Paper once from `survival/` to generate its EULA file. Set `eula=true` only if you agree
+   to the [Minecraft EULA](https://aka.ms/MinecraftEULA), then start it again to generate AuthMe's
+   config. Set `Hooks.bungeecord: true` in `survival/plugins/AuthMe/config.yml`, then stop Paper.
+7. Start Velocity once from `proxy/` so EaglerXServer creates its listener config. Set
+   `inject_address` to match the Velocity listener (`0.0.0.0:25565`), then stop Velocity.
+8. Use the launcher after that one-time setup:
 
 ```bash
-bash new-server.sh bedwars 25569 2G
+bash start-lowram.sh
 ```
 
-That one command creates the `bedwars/` folder, sets its port and MOTD, fills in the forwarding secret,
-and adds `bedwars = "127.0.0.1:25569"` to `proxy/velocity.toml`. Then add the minigame plugins, start it,
-and restart the proxy. Full guide in `ADDING-SERVERS.md`.
+On Windows with Git Bash, double-click `start-lowram.bat`. The launcher checks the jars, EULA,
+and AuthMe proxy setting, starts Paper first, then Velocity. Press Ctrl+C to stop both.
+9. After configuring authentication, open TCP 25565 on your router/firewall. Players connect to
+   your public IP on port 25565; Eaglercraft players need a compatible browser client.
 
-The owner can add as many servers as the machine can handle: bedwars, skywars, events, creative, practice,
-extra hubs, anything.
+## Offline-mode authentication
 
----
+Velocity uses offline mode so Eaglercraft clients can connect. In offline mode, anyone can claim
+any username, so **do not expose the server until AuthMe is installed and tested** on the
+`survival` backend. After AuthMe creates its config, set its `Hooks.bungeecord` option to `true`
+for Velocity forwarding; leave `sendPlayerTo` empty because there is no separate lobby.
 
-## 8. Security checklist
+Use strong passwords, never grant OP based on username alone, and keep `proxy/forwarding.secret`
+private. The backend must keep `server-ip=127.0.0.1` and its `config/paper-global.yml` secret must
+match the proxy secret.
 
-- [ ] `online-mode=false` everywhere AND AuthMe running on `login`
-- [ ] `player-info-forwarding-mode = "modern"` in Velocity and the same secret in every backend (the setup script does this)
-- [ ] Backends bound to `127.0.0.1` (`server-ip=127.0.0.1`) and firewalled from the internet
-- [ ] `/server` command blocked for normal players (LuckPerms on Velocity)
-- [ ] `forwarding.secret`, `paper-global.yml` and AuthMe's database are **not** committed (check `git status` before every push)
-- [ ] No OP given by username only
-- [ ] Anti-grief (CoreProtect) and chat moderation installed before opening
+## Adding servers
 
-If a secret was ever pushed to GitHub, **change it** (generate a new `forwarding.secret`) and treat it as leaked.
+`new-server.sh` can add optional backends, but every additional server consumes more RAM. On a
+host with about 3 GB total, keep only the default `survival` backend. See `ADDING-SERVERS.md` for
+the advanced procedure.
 
----
+## Troubleshooting
 
-## 9. Updating
+| Problem | Check |
+|---|---|
+| Eaglercraft cannot connect | EaglerXServer is on Velocity and `inject_address` matches its listener. |
+| Eaglercraft gets “End of stream” | Keep backend view distance low (4 in this profile). |
+| Player joins without authenticating | Do not expose the proxy until AuthMe is configured on the backend. |
+| “Unable to connect to server” | Paper is running, the forwarding secret matches, and the backend is on `127.0.0.1:25568`. |
+| Server fails to start | Paper 26.3 requires Java 25; check `java -version`. |
+| Lag or out-of-memory errors | Reduce player count/view distance or use a host with more RAM. |
 
-- Update Paper, Velocity, ViaVersion, ViaBackwards, ViaRewind and EaglerXServer regularly, **one at a time**, testing joins after each.
-- Paper plans to merge its config files in 26.4, so paths like `config/paper-global.yml` may change. Check Paper's release notes before upgrading.
-- Back up worlds and plugin data **outside** this repo.
-
----
-
-## 10. Troubleshooting
-
-| Problem | Likely cause / fix |
-|---------|-------------------|
-| Kicked on join, "Unable to connect to world server" | Missing or wrong forwarding secret. Every backend's `config/paper-global.yml` must match `proxy/forwarding.secret`. |
-| Players join without logging in | Backend reachable directly, or `/server` allowed. Firewall the backend ports and block `/server`. |
-| Skins missing | Cracked players have no skins by default. Install SkinsRestorer. |
-| Eaglercraft can't connect | EaglerXServer on the proxy, `inject_address` matches the Velocity listener, and the client uses the right address. |
-| 1.8.9 client can't join | ViaVersion, ViaBackwards and ViaRewind all installed on the proxy and up to date. |
-| Chat error or "invalid signature" | Keep `enforce-secure-profile=false` in every backend and `force-key-authentication = false` in Velocity. |
-| Lag | One backend is out of RAM or CPU. Give busy servers more RAM or move them to another machine. |
-| Server won't start on 26.3 | Wrong Java. `java -version` must show 25. |
-
-Every plugin has its own license and terms. Download them from the official pages in `plugins.md`; do not re-upload jars to this repo.
+Download plugins only from their official sources and follow each plugin's license. Back up
+worlds and plugin data outside this repository.

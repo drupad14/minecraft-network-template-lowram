@@ -14,23 +14,21 @@ if [ ! -f proxy/forwarding.secret ]; then
 fi
 SECRET=$(cat proxy/forwarding.secret)
 
-make_backend() {  # name memory
+make_backend() {  # name maximum heap
   mkdir -p "$1/config"
   [ -f "$1/server.properties" ] || cp "$1-server.properties" "$1/server.properties"
   if [ ! -f "$1/start.sh" ]; then
-    sed "s/^MEM=.*/MEM=$2/" start-backend.sh > "$1/start.sh"
+    sed "s/^XMX=.*/XMX=$2/" start-backend.sh > "$1/start.sh"
   fi
   if [ ! -f "$1/config/paper-global.yml" ]; then
     sed "s/CHANGE_ME_PASTE_FORWARDING_SECRET_HERE/$SECRET/" paper-global.example.yml > "$1/config/paper-global.yml"
   fi
 }
 
-make_backend login 1G
-make_backend lobby 2G
-make_backend survival 4G
+make_backend survival 1G
 
-chmod +x proxy/start.sh login/start.sh lobby/start.sh survival/start.sh 2>/dev/null || true
+chmod +x proxy/start.sh survival/start.sh 2>/dev/null || true
 
-echo "Done. Folders created: proxy login lobby survival"
-echo "Next: add velocity.jar to proxy/ and paper.jar to login/ lobby/ survival/, then see README.md."
+echo "Done. Folders created: proxy survival"
+echo "Next: add velocity.jar to proxy/ and paper.jar to survival/, then see README.md."
 echo "Keep proxy/forwarding.secret private. It is git-ignored."

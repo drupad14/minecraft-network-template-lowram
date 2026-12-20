@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Usage: bash new-server.sh <name> <port> [memory]
-# Example: bash new-server.sh bedwars 25569 2G
+# Example: bash new-server.sh bedwars 25569 512M
 set -e
 cd "$(dirname "$0")"
 
-NAME="$1"; PORT="$2"; MEM="${3:-2G}"
+NAME="$1"; PORT="$2"; MEM="${3:-512M}"
 if [ -z "$NAME" ] || [ -z "$PORT" ]; then
   echo "Usage: bash new-server.sh <name> <port> [memory]"; exit 1
 fi
@@ -29,7 +29,7 @@ SECRET=$(cat proxy/forwarding.secret)
 PREFIX=$(grep '^motd=' template-server.properties | sed 's/^motd=//; s/ NewServer$//')
 mkdir -p "$NAME/config"
 sed "s/^server-port=.*/server-port=$PORT/; s/^motd=.*/motd=$PREFIX $NAME/" template-server.properties > "$NAME/server.properties"
-sed "s/^MEM=.*/MEM=$MEM/" start-backend.sh > "$NAME/start.sh"
+sed "s/^XMX=.*/XMX=$MEM/" start-backend.sh > "$NAME/start.sh"
 sed "s/CHANGE_ME_PASTE_FORWARDING_SECRET_HERE/$SECRET/" paper-global.example.yml > "$NAME/config/paper-global.yml"
 chmod +x "$NAME/start.sh" 2>/dev/null || true
 
