@@ -1,0 +1,40 @@
+# Jars (download from sources in plugins.md)
+*.jar
+
+# Secrets: NEVER commit these
+forwarding.secret
+**/config/paper-global.yml
+.env
+*.key
+
+# Worlds and server-generated data
+world/
+world_nether/
+world_the_end/
+logs/
+cache/
+libraries/
+versions/
+crash-reports/
+eula.txt
+*.log
+session.lock
+usercache.json
+whitelist.json
+ops.json
+banned-*.json
+
+# Player data / databases (AuthMe stores password hashes here)
+*.db
+*.sqlite
+*.sqlite3
+**/plugins/AuthMe/authme.db
+**/plugins/AuthMe/*.db
+**/plugins/LuckPerms/*.db
+**/plugins/CoreProtect/database.db
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
